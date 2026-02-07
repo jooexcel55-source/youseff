@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تحويل الإنجليزي للعربي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    body {
+        font-family: 'Cairo', sans-serif;
+        background: #b0c4de; /* لبني فاتح */
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        margin: 0;
+        padding-top: 50px;
+    }
+    .card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 30px;
+        width: 400px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        text-align: center;
+    }
+    .designer {
+        font-size: 14px;
+        color: #555;
+        margin-bottom: 15px;
+    }
+    h1 {
+        color: #333;
+        margin-bottom: 20px;
+    }
+    input[type="text"], textarea {
+        width: 100%;
+        padding: 10px;
+        font-size: 16px;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        outline: none;
+        transition: 0.3s;
+        box-sizing: border-box;
+    }
+    input[type="text"]:focus, textarea:focus {
+        border-color: #4facfe;
+        box-shadow: 0 0 10px rgba(79,172,254,0.5);
+    }
+    #arabicOutput {
+        margin-top: 15px;
+        font-size: 20px;
+        font-weight: bold;
+        color: #007700;
+        min-height: 50px;
+        max-height: 150px;
+        background: #f0f0f0;
+        padding: 8px;
+        border-radius: 8px;
+        overflow-y: auto;
+        resize: none;
+    }
+    #mappingList {
+        margin-top: 15px;
+        max-height: 150px;
+        overflow-y: auto;
+        border-top: 1px solid #ddd;
+        padding-top: 10px;
+        text-align: right;
+    }
+    .map-item {
+        font-size: 15px;
+        padding: 3px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    button {
+        margin-top: 10px;
+        padding: 10px 15px;
+        font-size: 16px;
+        background: #4facfe;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-right: 5px;
+    }
+    button:hover {
+        background: #00f2fe;
+    }
+    .buttons {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+</style>
+</head>
+<body>
+<div class="card">
+    <div class="designer">المصمم: يوسف الهواري - 01128915630</div>
+    <h1>تحويل الإنجليزي للعربي</h1>
+    
+    <label>الإنجليزي:</label>
+    <input type="text" id="englishInput" placeholder="اكتب الكلمة بالإنجليزي">
+
+    <div class="buttons">
+        <button id="pasteBtn">لصق النص الإنجليزي</button>
+        <button id="copyBtn">نسخ النص العربي</button>
+    </div>
+
+    <label>النص العربي:</label>
+    <textarea id="arabicOutput" readonly></textarea>
+
+    <label>قائمة الحروف:</label>
+    <div id="mappingList"></div>
+</div>
+
+<script>
+const arabicMap = {
+    '`':'ذ','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9','0':'0','-':'-','=':'=',
+    'q':'ض','w':'ص','e':'ث','r':'ق','t':'ف','y':'غ','u':'ع','i':'ه','o':'خ','p':'ح','[':'ج',']':'د',
+    'a':'ش','s':'س','d':'ي','f':'ب','g':'ل','h':'ا','j':'ت','k':'ن','l':'م',';':'ك',"'":'ط',
+    'z':'ئ','x':'ء','c':'ؤ','v':'ر','b':'لا','n':'ى','m':'ة',',':'و','.':'ز','/':'ظ',
+    'Q':'ض','W':'ص','E':'ث','R':'ق','T':'ف','Y':'غ','U':'ع','I':'ه','O':'خ','P':'ح','{':'ج','}':'د',
+    'A':'ش','S':'س','D':'ي','F':'ب','G':'ل','H':'ا','J':'ت','K':'ن','L':'م',':':'ك','"':'ط',
+    'Z':'ئ','X':'ء','C':'ؤ','V':'ر','B':'لا','N':'ى','M':'ة','<':'و','>':'ز','?':'ظ'
+};
+
+const englishInput = document.getElementById('englishInput');
+const arabicOutput = document.getElementById('arabicOutput');
+const mappingList = document.getElementById('mappingList');
+const copyBtn = document.getElementById('copyBtn');
+const pasteBtn = document.getElementById('pasteBtn');
+
+// التحويل أثناء الكتابة
+englishInput.addEventListener('input', function() {
+    convertText(englishInput.value);
+});
+
+function convertText(input) {
+    let output = '';
+    mappingList.innerHTML = '';
+
+    for (let c of input) {
+        if (arabicMap[c]) {
+            output += arabicMap[c];
+            const div = document.createElement('div');
+            div.className = 'map-item';
+            div.textContent = `${c} → ${arabicMap[c]}`;
+            mappingList.appendChild(div);
+        } else {
+            output += c;
+            const div = document.createElement('div');
+            div.className = 'map-item';
+            div.textContent = `${c} → ${c}`;
+            mappingList.appendChild(div);
+        }
+    }
+
+    arabicOutput.value = output;
+}
+
+// زر النسخ
+copyBtn.addEventListener('click', function() {
+    const text = arabicOutput.value;
+    navigator.clipboard.writeText(text).then(() => {
+        alert("تم نسخ النص العربي!");
+    });
+});
+
+// زر اللصق
+pasteBtn.addEventListener('click', function() {
+    navigator.clipboard.readText().then(text => {
+        englishInput.value = text;
+        convertText(text);
+    }).catch(err => {
+        alert("لا يمكن الوصول للحافظة!");
+    });
+});
+</script>
+</body>
+</html>
